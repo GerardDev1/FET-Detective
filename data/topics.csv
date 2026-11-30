@@ -1,0 +1,29 @@
+category,topic,title_pattern,text_pattern,pillar,note
+Accessibility and Assistive Technology,Assistive Technology,assistive,,inclusion,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Accessibility and Assistive Technology,Reasonable accommodation,reasonable accommodation|disability code,,inclusion,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Accessibility and Assistive Technology,Universal Design for Learning,universal design,,inclusion,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Accessibility and Assistive Technology,Accessibility statement or policy,accessib,,inclusion,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Learner Support,Safeguarding / child protection,safeguard|child protection,,inclusion,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Learner Support,Complaints,complaint,,quality,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Learner Support,Learner appeals,appeal,appeals? (process|procedure)|learner appeal,quality,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Learner Support,Recognition of Prior Learning,recognition of prior|\brpl\b,,skills,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Human Resources,Recruitment,recruitment,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Human Resources,Bullying and harassment (dignity at work),bullying|harass|dignity,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Human Resources,Remote and blended working,remote working|blended working|right to disconnect|remote and blended,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Human Resources,Grievance,grievance,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Human Resources,Disciplinary,disciplin,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Data protection,data protection|data processing|data breach|privacy|cctv,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Freedom of Information,freedom of information,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Protected disclosures,protected disclosure,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Procurement,procurement,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Risk management,risk management,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Records management,records,records management|retention schedule|record keeping,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+"Teaching, Learning and Quality",Quality assurance,quality assurance,,quality,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+"Teaching, Learning and Quality",Assessment and examinations,assessment|examination|authentication|verification|malpractice,assessment (of learners|of learning|strateg|polic|procedure|guideline)|learner assessment|examination|malpractice|internal verification|external authentication,quality,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+"Teaching, Learning and Quality",Programme development,programme,programme development|new programmes|programme design|validation of (new )?programmes,skills,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+"Teaching, Learning and Quality","AI, digital and blended learning",blended learning|digital learning|\bai\b|artificial intelligence|generative ai,,quality,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+"Health, Safety and Wellbeing",Health and safety,health and safety|safety statement|health & safety|lone working,health and safety|safety statement|lone working,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+"Health, Safety and Wellbeing",Wellbeing,wellbeing|well-being,,inclusion,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+"Health, Safety and Wellbeing",Adverse weather / emergency,adverse weather|emergency,adverse weather|emergency (plan|management|procedure),enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Fraud and corruption,fraud|corruption,,enabling,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.
+Governance and Corporate,Equality and inclusion,equal opportunit|equality|inclusion,,inclusion,Regex matched against document title and keywords. Finds candidate documents only; it is not an assessment.

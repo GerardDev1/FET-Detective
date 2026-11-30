@@ -1,0 +1,15 @@
+id,type,url,label,enabled,options,notes
+SOL02,pxstat,,SOLAS FET Facts and Figures: enrolments (learners),yes,,SOLAS PLSS data published on CSO PxStat (product SOL)
+SOL14,pxstat,,SOLAS FET Facts and Figures: enrolments (learners),yes,,
+SOL15,pxstat,,SOLAS FET Facts and Figures: enrolments (learners),yes,,
+SOL16,pxstat,,SOLAS FET Facts and Figures: enrolments (learners),yes,,
+SOL17,pxstat,,SOLAS FET Facts and Figures: enrolments (learners),yes,,
+FEO06,pxstat,,CSO Further Education Outcomes: graduates continuing in further education,yes,,Educational Longitudinal Database
+FEO14,pxstat,,CSO Further Education Outcomes: apprenticeship outcomes,yes,,Educational Longitudinal Database
+PPO02,pxstat,,CSO: education and training outcomes,yes,,
+PPO08,pxstat,,CSO: further education activity excluding apprenticeships,yes,,
+IEWA23,pxstat,,CSO: Leaving Certificate 2022 transitions to HE and FET,yes,,
+SOL07,pxstat,,SOLAS FET Facts and Figures: enrolments (learners) by county of residence,yes,,The only SOL table with a geographic breakdown. Counties are added up into ETB areas
+SAP2022T10T4CTY,pxstat,,Census 2022: population aged 15+ by highest level of education completed (local authorities),yes,,Local authority level keeps the Dublin / Cork / Galway splits
+FY003A,pxstat,,Census 2022: population (administrative counties),yes,,Population denominator. Used while the Pobal file cannot be fetched
+POBAL_HP2022,csv,https://www.pobal.ie/wp-content/uploads/2024/01/hp-deprivation-index-scores-2022.csv,Pobal HP Deprivation Index 2022 (electoral divisions),yes,,"CC BY 4.0. Set geo_col=, pop_col= and score_col= in options if auto-detection picks the wrong columns"

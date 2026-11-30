@@ -1,0 +1,97 @@
+Statistic,Time,Geography,ETB,Sex,Value,Unit
+Population,2022,Ireland,_state,Both sexes,5149139.0,Number
+Population,2022,Carlow County Council,kilkenny-carlow,Both sexes,61968.0,Number
+Population,2022,Dublin City Council,cdetb,Both sexes,592713.0,Number
+Population,2022,Dún Laoghaire Rathdown County Council,ddletb,Both sexes,233860.0,Number
+Population,2022,Fingal County Council,ddletb,Both sexes,330506.0,Number
+Population,2022,South Dublin County Council,ddletb,Both sexes,301075.0,Number
+Population,2022,Kildare County Council,kildare-wicklow,Both sexes,247774.0,Number
+Population,2022,Kilkenny County Council,kilkenny-carlow,Both sexes,104160.0,Number
+Population,2022,Laois County Council,laois-offaly,Both sexes,91877.0,Number
+Population,2022,Longford County Council,longford-westmeath,Both sexes,46751.0,Number
+Population,2022,Louth County Council,louth-meath,Both sexes,139703.0,Number
+Population,2022,Meath County Council,louth-meath,Both sexes,220826.0,Number
+Population,2022,Offaly County Council,laois-offaly,Both sexes,83150.0,Number
+Population,2022,Westmeath County Council,longford-westmeath,Both sexes,96221.0,Number
+Population,2022,Wexford County Council,waterford-wexford,Both sexes,163919.0,Number
+Population,2022,Wicklow County Council,kildare-wicklow,Both sexes,155851.0,Number
+Population,2022,Clare County Council,limerick-clare,Both sexes,127938.0,Number
+Population,2022,Cork City Council,cork,Both sexes,224004.0,Number
+Population,2022,Cork County Council,cork,Both sexes,360152.0,Number
+Population,2022,Kerry County Council,kerry,Both sexes,156458.0,Number
+Population,2022,Limerick City & County Council,limerick-clare,Both sexes,209536.0,Number
+Population,2022,Tipperary County Council,tipperary,Both sexes,167895.0,Number
+Population,2022,Waterford City & County Council,waterford-wexford,Both sexes,127363.0,Number
+Population,2022,Galway City Council,galway-roscommon,Both sexes,84414.0,Number
+Population,2022,Galway County Council,galway-roscommon,Both sexes,193323.0,Number
+Population,2022,Leitrim County Council,mayo-sligo-leitrim,Both sexes,35199.0,Number
+Population,2022,Mayo  County Council,mayo-sligo-leitrim,Both sexes,137970.0,Number
+Population,2022,Roscommon County Council,galway-roscommon,Both sexes,70259.0,Number
+Population,2022,Sligo County Council,mayo-sligo-leitrim,Both sexes,70198.0,Number
+Population,2022,Cavan County Council,cavan-monaghan,Both sexes,81704.0,Number
+Population,2022,Donegal County Council,donegal,Both sexes,167084.0,Number
+Population,2022,Monaghan County Council,cavan-monaghan,Both sexes,65288.0,Number
+Population,2022,Ireland,_state,Male,2544549.0,Number
+Population,2022,Carlow County Council,kilkenny-carlow,Male,30822.0,Number
+Population,2022,Dublin City Council,cdetb,Male,291796.0,Number
+Population,2022,Dún Laoghaire Rathdown County Council,ddletb,Male,112032.0,Number
+Population,2022,Fingal County Council,ddletb,Male,162532.0,Number
+Population,2022,South Dublin County Council,ddletb,Male,147246.0,Number
+Population,2022,Kildare County Council,kildare-wicklow,Male,123264.0,Number
+Population,2022,Kilkenny County Council,kilkenny-carlow,Male,51883.0,Number
+Population,2022,Laois County Council,laois-offaly,Male,46278.0,Number
+Population,2022,Longford County Council,longford-westmeath,Male,23449.0,Number
+Population,2022,Louth County Council,louth-meath,Male,68907.0,Number
+Population,2022,Meath County Council,louth-meath,Male,109988.0,Number
+Population,2022,Offaly County Council,laois-offaly,Male,41628.0,Number
+Population,2022,Westmeath County Council,longford-westmeath,Male,47721.0,Number
+Population,2022,Wexford County Council,waterford-wexford,Male,80777.0,Number
+Population,2022,Wicklow County Council,kildare-wicklow,Male,76564.0,Number
+Population,2022,Clare County Council,limerick-clare,Male,62917.0,Number
+Population,2022,Cork City Council,cork,Male,109736.0,Number
+Population,2022,Cork County Council,cork,Male,179109.0,Number
+Population,2022,Kerry County Council,kerry,Male,77387.0,Number
+Population,2022,Limerick City & County Council,limerick-clare,Male,104452.0,Number
+Population,2022,Tipperary County Council,tipperary,Male,83639.0,Number
+Population,2022,Waterford City & County Council,waterford-wexford,Male,63095.0,Number
+Population,2022,Galway City Council,galway-roscommon,Male,40414.0,Number
+Population,2022,Galway County Council,galway-roscommon,Male,96520.0,Number
+Population,2022,Leitrim County Council,mayo-sligo-leitrim,Male,17553.0,Number
+Population,2022,Mayo  County Council,mayo-sligo-leitrim,Male,68392.0,Number
+Population,2022,Roscommon County Council,galway-roscommon,Male,35170.0,Number
+Population,2022,Sligo County Council,mayo-sligo-leitrim,Male,34529.0,Number
+Population,2022,Cavan County Council,cavan-monaghan,Male,41060.0,Number
+Population,2022,Donegal County Council,donegal,Male,82795.0,Number
+Population,2022,Monaghan County Council,cavan-monaghan,Male,32894.0,Number
+Population,2022,Ireland,_state,Female,2604590.0,Number
+Population,2022,Carlow County Council,kilkenny-carlow,Female,31146.0,Number
+Population,2022,Dublin City Council,cdetb,Female,300917.0,Number
+Population,2022,Dún Laoghaire Rathdown County Council,ddletb,Female,121828.0,Number
+Population,2022,Fingal County Council,ddletb,Female,167974.0,Number
+Population,2022,South Dublin County Council,ddletb,Female,153829.0,Number
+Population,2022,Kildare County Council,kildare-wicklow,Female,124510.0,Number
+Population,2022,Kilkenny County Council,kilkenny-carlow,Female,52277.0,Number
+Population,2022,Laois County Council,laois-offaly,Female,45599.0,Number
+Population,2022,Longford County Council,longford-westmeath,Female,23302.0,Number
+Population,2022,Louth County Council,louth-meath,Female,70796.0,Number
+Population,2022,Meath County Council,louth-meath,Female,110838.0,Number
+Population,2022,Offaly County Council,laois-offaly,Female,41522.0,Number
+Population,2022,Westmeath County Council,longford-westmeath,Female,48500.0,Number
+Population,2022,Wexford County Council,waterford-wexford,Female,83142.0,Number
+Population,2022,Wicklow County Council,kildare-wicklow,Female,79287.0,Number
+Population,2022,Clare County Council,limerick-clare,Female,65021.0,Number
+Population,2022,Cork City Council,cork,Female,114268.0,Number
+Population,2022,Cork County Council,cork,Female,181043.0,Number
+Population,2022,Kerry County Council,kerry,Female,79071.0,Number
+Population,2022,Limerick City & County Council,limerick-clare,Female,105084.0,Number
+Population,2022,Tipperary County Council,tipperary,Female,84256.0,Number
+Population,2022,Waterford City & County Council,waterford-wexford,Female,64268.0,Number
+Population,2022,Galway City Council,galway-roscommon,Female,44000.0,Number
+Population,2022,Galway County Council,galway-roscommon,Female,96803.0,Number
+Population,2022,Leitrim County Council,mayo-sligo-leitrim,Female,17646.0,Number
+Population,2022,Mayo  County Council,mayo-sligo-leitrim,Female,69578.0,Number
+Population,2022,Roscommon County Council,galway-roscommon,Female,35089.0,Number
+Population,2022,Sligo County Council,mayo-sligo-leitrim,Female,35669.0,Number
+Population,2022,Cavan County Council,cavan-monaghan,Female,40644.0,Number
+Population,2022,Donegal County Council,donegal,Female,84289.0,Number
+Population,2022,Monaghan County Council,cavan-monaghan,Female,32394.0,Number
