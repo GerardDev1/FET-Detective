@@ -30,7 +30,9 @@ A **verified** record must also have `content_reviewed=yes`, `reviewed_at`, `rev
 - `coverage.csv`: a researcher's assessment of whether a document really covers a topic: status (`verified_coverage`, `located`, `under_review`, `not_located`, `outdated`, `not_assessed`), the `doc_id`, an evidence excerpt, page number, reviewer and confidence. Until rows exist here, the Coverage page only offers candidate documents.
 - `topics.csv`: topics and the title patterns used to find candidates. `synonyms.csv`: related search terms.
 - `etbs.csv`: set `policy_list_itemised` to `yes` once an ETB's policy list has been fully recorded.
-- `national.csv`: national strategies.
+- `national.csv`: national strategies. `url` is the official page, `doc_url` the document itself, `phase` is `current`, `in_development` or `previous`, and `summary` is a short description in your own words.
+- `research.csv`: the Research library. One row per publication: `id` (r001, r002…), title, authors, publisher, year (four digits or blank), type (e.g. Statistics, Evaluation, Learner voice), `topics` separated by `;`, `pillar` (an id from `pillars.csv`), `etb` (only if the work is by or about one ETB), `url` to the original, a one-line `summary` in your own words, the `source_page` where you found it, and the `checked` date.
+- `learner_voice.csv`: one row per ETB describing how it hears learners: `mechanisms` separated by `;` (these become the filter buttons on the Learner voice page), `practice` in your own words, the source and page, a link to the ETB's own report, and a `status` (`under_review` until checked against the ETB's report, then `verified_coverage`).
 - `alignment.csv`: what an ETB's strategy or plan commits to under each *Creating Futures* pillar, with page (see `DATA_PIPELINE.md`).
 - `pillars.csv`: the four pillars plus "enabling functions". The `pillar` column in `topics.csv` maps each policy topic to one.
 - `equality.csv`: per-ETB figures typed in from SOLAS reports, with source, page and checked date.

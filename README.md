@@ -4,6 +4,8 @@ An independent research resource on Ireland's 16 Education and Training Boards (
 
 It links three kinds of evidence by ETB: **what each ETB has published** (policies, strategies, plans), **the context it works in** (population, deprivation, education levels) and **what is delivered** (SOLAS enrolments, CSO further education outcomes, equality groups). Strategies are mapped against the national FET strategy *Creating Futures 2026–2030*, and parliamentary questions naming each ETB are tracked.
 
+The site has seven sections: **ETBs** (profiles and comparison), **Data** (indicators by year, and an explorer for every official table), **Documents**, **Strategies** (national strategies with links, and alignment), **Research** (a searchable library of published FET research), **Learner voice** (what Creating Futures commits to and what each ETB reports doing) and **About**.
+
 ## Run it
 No server needed. Open `index.html`, or host the folder on any static host (GitHub Pages, Netlify, S3).
 
@@ -13,6 +15,7 @@ index.html              page shell and metadata
 assets/css/styles.css   one token set, light and dark
 assets/js/data.js       GENERATED from data/*.csv, do not edit
 assets/js/fulltext.js   GENERATED from data/fulltext/*.json, loaded on first search
+assets/js/stats.js      GENERATED from data/stats/*.csv, loaded when the Data explorer opens
 data/fulltext/          extracted page text for documents that were read
 assets/js/app.js        routing, search, coverage, views
 data/*.csv              the source of truth (edit these)
@@ -28,6 +31,7 @@ tests/                  contrast and accessibility (axe) checks
 docs/ADMIN_GUIDE.md     how to add and update documents
 docs/DATA_PIPELINE.md   official data: sources, indicators, alignment
 docs/GITHUB_SETUP.md    repository, Pages, branch protection
+docs/BACKEND_PLAN.md    options for an easy editing screen
 docs/ACCESSIBILITY.md   audit results and the manual test checklist
 .github/workflows/      optional automatic rebuild on GitHub
 ```

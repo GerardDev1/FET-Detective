@@ -53,27 +53,30 @@ def _resolve_px(ind, tid, cat):
     times = sorted({r["Time"] for r in rows if r["ETB"]})
     if not times:
         return None, f"{tid}: no ETB or county rows"
-    t = times[-1]
-    rows = [r for r in rows if r["Time"] == t]
     unit = rows[0]["Unit"]
-    out = {}
-    for r in rows:
-        if not r["ETB"]:
-            continue
-        v = _num(r["Value"])
-        if v is None:
-            continue
-        o = out.setdefault(r["ETB"], {"value": 0.0, "n": 0})
-        o["value"] += v
-        o["n"] += 1
-    if cat["geo_type"] == "county" and re.search(r"%|per|rate|average|mean|median|index", unit + " " + stats[0], re.I):
-        if any(o["n"] > 1 for e, o in out.items() if e != "_state"):
-            return None, f"{tid}: '{stats[0]}' ({unit}) is a rate; it cannot be added across counties"
-    if cat["geo_type"] == "etb" and any(o["n"] > 1 for o in out.values()):
-        return None, f"{tid}: more than one row per ETB; add filters"
+    series = {}
+    for t in times:  # every year, so the site can filter by year; the latest is the headline value
+        out = {}
+        for r in rows:
+            if r["Time"] != t or not r["ETB"]:
+                continue
+            v = _num(r["Value"])
+            if v is None:
+                continue
+            o = out.setdefault(r["ETB"], {"value": 0.0, "n": 0})
+            o["value"] += v
+            o["n"] += 1
+        if cat["geo_type"] == "county" and re.search(r"%|per|rate|average|mean|median|index", unit + " " + stats[0], re.I):
+            if any(o["n"] > 1 for e, o in out.items() if e != "_state"):
+                return None, f"{tid}: '{stats[0]}' ({unit}) is a rate; it cannot be added across counties"
+        if cat["geo_type"] == "etb" and any(o["n"] > 1 for o in out.values()):
+            return None, f"{tid}: more than one row per ETB; add filters"
+        series[t] = out
+    t = times[-1]
     meta = {"table": tid, "time": t, "statistic": stats[0], "unit": unit or ind["unit"], "source_url": cat.get("source_url", ""),
-            "geo": cat["geo_type"], "label": cat.get("label", "")}
-    return ({e: {"value": o["value"], "n": o["n"]} for e, o in out.items()}, meta), None
+            "geo": cat["geo_type"], "label": cat.get("label", ""),
+            "series": {y: {e: round(o["value"], 4) for e, o in s.items()} for y, s in series.items()}}
+    return ({e: {"value": o["value"], "n": o["n"]} for e, o in series[t].items()}, meta), None
 
 
 def _pick_col(cols, spec):
@@ -161,8 +164,15 @@ def compute_all():
         per = float(ind["agg"].split(":")[1]) if ind["agg"].startswith("per:") else 1.0
         (na, ma), (nb, mb) = done[a], done[b]
         out = {e: {"value": na[e]["value"] / nb[e]["value"] * per, "n": 1} for e in na if e in nb and nb[e]["value"]}
+        # one value per numerator year; the denominator uses its own matching year if it has one, else its latest
+        sa, sb = ma.get("series") or {ma["time"]: {e: o["value"] for e, o in na.items()}}, mb.get("series") or {mb["time"]: {e: o["value"] for e, o in nb.items()}}
+        series = {}
+        for y, va in sa.items():
+            vb = sb.get(y, sb[max(sb)])
+            series[y] = {e: round(va[e] / vb[e] * per, 4) for e in va if vb.get(e)}
         done[ind["id"]] = (out, {"table": f"{ma['table']} ÷ {mb['table']}", "time": f"{ma['time']} / {mb['time']}".strip(" /"),
-                                 "statistic": f"{a} per {int(per):,} {b}", "unit": ind["unit"], "source_url": "", "geo": "derived", "label": ""})
+                                 "statistic": f"{a} per {int(per):,} {b}", "unit": ind["unit"], "source_url": "", "geo": "derived", "label": "",
+                                 "series": series})
     for iid, (out, meta) in done.items():
         values[iid] = {e: round(o["value"], 4) for e, o in out.items()}
         metas[iid] = meta
