@@ -2,7 +2,7 @@
    jsdom cannot compute colours, so contrast is checked separately by tests/contrast.py. Automated checks find roughly a third of WCAG issues:
    keyboard, screen reader, 200%/400% zoom and content review still need a manual audit. */
 const { JSDOM } = require("jsdom"), fs = require("fs"), path = require("path"), axe = require("axe-core");
-const root = path.resolve(__dirname, ".."), views = ["home", "etbs", "etb-longford-westmeath", "etb-donegal", "etb-ddletb", "compare", "policies", "gap", "align", "data", "explore", "explore-SOL07", "sources", "research", "voice", "news", "strategy", "status"];
+const root = path.resolve(__dirname, ".."), views = ["home", "etbs", "etb-longford-westmeath", "etb-donegal", "etb-ddletb", "compare", "policies", "gap", "align", "data", "need", "explore", "explore-SOL07", "sources", "research", "voice", "news", "strategy", "timeline", "status"];
 (async () => {
   const dom = await JSDOM.fromFile(path.join(root, "index.html"), { runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, beforeParse(win) { win.scrollTo = () => {}; } });
   const w = dom.window; w.scrollTo = () => {}; await new Promise(r => w.addEventListener("load", r));

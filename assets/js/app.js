@@ -52,7 +52,7 @@ const opts=(list,sel,all)=>(all?`<option value="">${esc(all)}</option>`:"")+list
 
 /* ---- navigation: seven sections, related pages grouped as tabs ---- */
 const NAV=[["etbs","ETBs"],["data","Data"],["policies","Documents"],["strategy","Strategies"],["research","Research"],["voice","Learner voice"],["status","About"]];
-const GROUPS={etbs:[["etbs","Profiles"],["compare","Compare"]],data:[["data","Compare ETBs"],["explore","Explore all tables"],["sources","Sources"]],policies:[["policies","Library"],["gap","Coverage by topic"]],strategy:[["strategy","National strategies"],["align","Alignment with Creating Futures"]],status:[["status","Method"],["news","What’s new"]]};
+const GROUPS={etbs:[["etbs","Profiles"],["compare","Compare"]],data:[["data","Compare ETBs"],["need","Need and provision"],["explore","Explore all tables"],["sources","Sources"]],policies:[["policies","Library"],["gap","Coverage by topic"]],strategy:[["strategy","National strategies"],["timeline","Timeline"],["align","Alignment with Creating Futures"]],status:[["status","Method"],["news","What’s new"]]};
 const groupOf=v=>v==="etb"?"etbs":Object.keys(GROUPS).find(g=>GROUPS[g].some(t=>t[0]===v))||v;
 const tabs=v=>{const g=GROUPS[groupOf(v)];return g?`<nav class="tabs" aria-label="Pages in this section">${g.map(([k,l])=>`<a href="#${k}" ${k===v?'aria-current="page"':""}>${l}</a>`).join("")}</nav>`:""};
 function nav(cur){$("#nav").innerHTML=NAV.map(([k,l])=>`<a href="#${k}" ${k===cur?'aria-current="page"':""}>${l}</a>`).join("")}
@@ -106,6 +106,23 @@ return `<div class="chart"><div class="cap"><strong>${esc(label)}${year?", "+esc
 <div class="hb" role="img" aria-label="Bar chart of ${esc(label)} by ETB${year?" in "+esc(year):""}. Use the table view for exact values.">${ent.map(([e,v])=>`<span class="l" title="${esc(e.name)}">${esc(e.name.replace(/ ETB$/,""))}</span>${v==null?`<span class="na2">No figure</span>`:`<span class="t"><i style="width:${(v/max*100).toFixed(2)}%"></i><span class="tip">${esc(e.abbr)}: ${fmt(v)} ${esc(unit||"")}</span>${ref}</span>`}`).join("")}</div>
 <div class="axis" aria-hidden="true"><span>0</span><span>${fmt(max/2)}</span><span>${fmt(max)}</span></div></div>`}
 
+
+/* ---- at-a-glance panel for an ETB profile ---- */
+const TL=D.timeline||[],THISYEAR=new Date().getFullYear();
+const indById=k=>ST8.indicators.find(i=>i.id===k);
+function glance(id){const iv=k=>{const i=indById(k);return i&&i.values?i.values[id]:null},st=k=>{const i=indById(k);return i&&i.values?i.values._state:null},yr=k=>{const i=indById(k);return i&&i.meta?i.meta.time:""};
+const strat=TL.find(t=>t.etb===id&&t.kind==="strategy"),lv=LV.find(v=>v.etb===id),pq=PQ.count[id]||0,ends=strat&&+strat.end<=THISYEAR;
+const tile=(label,value,sub)=>`<div class="stat"><span>${label}</span><b>${value}</b>${sub?`<span class="meta">${sub}</span>`:""}</div>`;
+const low=iv("attain_lower_secondary_pct"),p1k=iv("fet_per_1000"),enr=iv("fet_enrolments");
+return `<section class="glance" aria-labelledby="glh"><h2 id="glh" class="sronly">At a glance</h2><div class="stats">
+${tile("Population",iv("population")!=null?fmt(iv("population")):"–","Census 2022")}
+${tile("Adults whose education ended at lower secondary or below",low!=null?fmt(low)+"%":"–",low!=null?`State ${fmt(st("attain_lower_secondary_pct"))}% · Census 2022`:"")}
+${tile("FET learners living in the area",enr!=null?fmt(enr):'<span class="nf" style="font-size:1rem">No figure</span>',enr!=null?`${esc(yr("fet_enrolments"))} · ${fmt(p1k)} per 1,000 people`:"Dublin is published as one county")}
+${tile("Statement of strategy",strat?esc(strat.start+"–"+strat.end):"–",strat?(ends?'<span class="pill w"><span aria-hidden="true">▲</span> Ends this year</span>':"Runs to "+esc(strat.end))+` · <a href="#timeline">timeline</a>`:"Not yet located")}
+${tile("Learner voice mechanisms",lv?lv.mechanisms.split(";").length:"–",lv?lv.mechanisms.split(";").map(esc).join(", "):"Not yet located")}
+${tile("Parliamentary questions",pq,PQ.to?`naming this ETB, ${esc(PQ.from.slice(0,7))} to ${esc(PQ.to.slice(0,7))}`:"")}
+</div></section>`}
+
 const V={
 home(){const ver=RECS.filter(r=>r.status==="verified").length,pqn=Object.values(PQ.count).reduce((a,b)=>a+b,0);
 const newest=[...RES].filter(r=>r.year).sort((a,b)=>b.year.localeCompare(a.year)).slice(0,4);
@@ -125,14 +142,18 @@ etbs(){return `<h1>The 16 ETBs</h1>${tabs("etbs")}<p class="lead">Each profile b
 etb(id){const e=ETBS.find(x=>x.id===id);if(!e)return V.etbs();const my=RECS.filter(r=>r.etb===id),qa=my.filter(r=>r.doc_type==="qqi_report"),pub=my.filter(r=>!["policy","webpage","qqi_report"].includes(r.doc_type)),pol=my.filter(r=>["policy","webpage"].includes(r.doc_type));
 const li=x=>`<li>${L(x.url,x.title)} ${badge(x.status)}${flags(x)} <span class="mu">${esc(x.publisher)} · ${esc(dateText(x))} · checked ${esc(x.checked)}</span></li>`;
 const cats=CATS.map(c=>[c,pol.filter(x=>x.category===c).length]).filter(x=>x[1]);
+const found=SECTIONS.map(([t,fs])=>[t,fs.filter(f=>fact(id,f))]).filter(x=>x[1].length),gaps=FIELDS.filter(f=>!fact(id,f));
+const sec=(title,n,body,open)=>`<details class="sec"${open?" open":""}><summary><h2>${title}</h2>${n!=null?` <span class="mu">(${n})</span>`:""}</summary>${body}</details>`;
 return `<p><a href="#etbs">← All ETBs</a></p><h1>${esc(e.name)}</h1><p class="lead">${esc(e.abbr)} · ${esc(e.area)}</p>
-<div class="note"><strong>Research completeness.</strong> ${located(id)} of ${FIELDS.length} profile fields located · policy list ${e.itemised?"itemised":'<span class="na">not yet itemised</span>'} · ${my.filter(r=>r.status==="verified").length} documents verified · last checked ${esc(latest(id))}. Anything not shown is not yet located; nothing is inferred.</div>
-${SECTIONS.map(([t,fs])=>`<h2>${esc(t)}</h2><div class="scroll"><table><caption class="sronly">${esc(t)}</caption><tbody>${fs.map(f=>`<tr><th scope="row">${esc(f)}</th><td>${fv(id,f)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+${glance(id)}
+<p class="mu">Profile research: ${located(id)} of ${FIELDS.length} fields located · ${my.filter(r=>r.status==="verified").length} documents verified · last checked ${esc(latest(id))}. Nothing is inferred.</p>
+<h2>Profile</h2>${found.length?found.map(([t,fs])=>`<h3>${esc(t)}</h3><div class="scroll"><table><caption class="sronly">${esc(t)}</caption><tbody>${fs.map(f=>`<tr><th scope="row">${esc(f)}</th><td>${fv(id,f)}</td></tr>`).join("")}</tbody></table></div>`).join(""):'<p class="nf">No profile facts located yet.</p>'}
+${gaps.length?`<details style="margin-top:10px"><summary class="mu">Not yet located: ${gaps.length} field${gaps.length===1?"":"s"}</summary><p class="mu">${gaps.map(esc).join(" · ")}</p></details>`:""}
 ${ctxPanel(id)}
-<h2>Quality (QQI)</h2>${qa.length?`<ul>${qa.map(li).join("")}</ul>`:NF}
-<h2>Strategies, plans and reports</h2>${pub.length?`<ul>${pub.map(li).join("")}</ul>`:NF}
-<h2>Policies and procedures</h2>${pol.length?`<p>${pol.length} records. ${cats.map(c=>esc(c[0])+": "+c[1]).join(" · ")}. <a href="#policies">Browse the documents</a>.</p>`:`<p>${e.itemised?NF:'<span class="na">Not assessed: this ETB’s policy list has not been itemised yet.</span>'}</p>`}
-<p class="mu">Find the official website: ${L("https://www.etbi.ie/etb-vacancies/","ETBI page linking to each ETB")}</p>`},
+${sec("Quality (QQI)",qa.length,qa.length?`<ul>${qa.map(li).join("")}</ul>`:NF)}
+${sec("Strategies, plans and reports",pub.length,pub.length?`<ul>${pub.map(li).join("")}</ul>`:NF)}
+${sec("Policies and procedures",pol.length,pol.length?`<p>${pol.length} records. ${cats.map(c=>esc(c[0])+": "+c[1]).join(" · ")}. <a href="#policies">Browse the documents</a>.</p>`:`<p>${e.itemised?NF:'<span class="na">Not assessed: this ETB’s policy list has not been itemised yet.</span>'}</p>`)}
+<p class="mu" style="margin-top:20px">Find the official website: ${L("https://www.etbi.ie/etb-vacancies/","ETBI page linking to each ETB")}</p>`},
 compare(){return `<h1>Compare ETBs</h1>${tabs("compare")}<div class="filters"><fieldset><legend>Choose 2 to 5 ETBs</legend><div class="chk">${ETBS.map((e,i)=>`<label><input type="checkbox" name="ce" value="${e.id}" ${i===5||i===2?"checked":""}> ${esc(e.abbr)}</label>`).join("")}</div></fieldset><div class="row"><div><label for="ct">Topic</label><select id="ct"><option value="">All topics</option>${SECTIONS.map(([t])=>`<option>${esc(t)}</option>`).join("")}<option>Official statistics</option></select></div><div style="flex:0 0 auto"><button id="exp" class="g">Export as CSV</button></div></div></div><div id="cmp" class="scroll" role="region" aria-live="polite"></div><p class="mu">Facts come from each ETB’s own documents and may relate to different years. A blank cell means not yet located, not that the ETB lacks the item.</p>`},
 policies(){return `<h1>Documents</h1>${tabs("policies")}<div class="filters"><div class="row"><div class="wide"><label for="pk">Keyword</label><input id="pk" type="search"></div><div><label for="pe">ETB</label><select id="pe"><option value="">All ETBs</option>${etbOpts("")}</select></div><div><label for="pc">Category</label><select id="pc"><option value="">All categories</option>${[...CATS,"Strategy and reporting"].map(c=>`<option>${esc(c)}</option>`).join("")}</select></div><div><label for="py">Type</label><select id="py"><option value="">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div><div><label for="ps">Status</label><select id="ps"><option value="">All statuses</option><option value="verified">Verified</option><option value="located">Located</option><option value="under_review">Under review</option><option value="outdated">Possibly outdated</option></select></div><div><label for="po">Sort</label><select id="po"><option value="rel">Best match</option><option value="new">Most recently checked</option><option value="az">Title A–Z</option></select></div></div></div><div id="pl" aria-live="polite"></div>`},
 gap(){return `<h1>Coverage by topic</h1>${tabs("gap")}<div class="note"><strong>How to read this.</strong> This page finds <em>candidate documents</em> by matching topic patterns against titles and keywords. That is not evidence that a policy covers the topic well, and a missing match is never a finding that an ETB lacks a policy. A cell shows <em>Verified coverage</em> only where a researcher has recorded an assessment with evidence.</div><div class="filters"><label for="gc">Category</label><select id="gc">${CATS.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div><div id="gr" class="scroll"></div>`},
@@ -142,6 +163,16 @@ return `<h1>National strategies</h1>${tabs("strategy")}<p class="lead">The natio
 <p>${CF.doc_url?L(CF.doc_url,"Read Creating Futures 2026–2030 (PDF)")+" · ":""}<a href="#align">See how each ETB’s plans line up</a>. Mapping topics and reports to pillars is FET Detective’s editorial choice, not SOLAS’s.</p>
 <h2>All national strategies</h2><div class="row" role="group" aria-label="Filter strategies" style="margin-bottom:12px">${[["","All"],...Object.entries(ph)].map(([k,l])=>`<button class="g" data-ph="${k}" aria-pressed="${k===""}" style="flex:0 0 auto">${l}</button>`).join("")}</div>
 <div id="nl2" class="grid two">${NAT.map(s=>`<div class="card" data-phase="${esc(s.phase)}"><h3>${s.url?L(s.url,s.title):esc(s.title)}</h3><div class="meta">${esc(s.publisher)} · ${esc(s.timeframe)}</div><p><span class="pill ${s.phase==="current"?"ok":s.phase==="previous"?"w":""}">${esc(ph[s.phase]||s.phase)}</span> ${esc(s.area||"")}</p><p>${esc(s.summary||"")}</p><p class="meta">${s.doc_url?L(s.doc_url,"Document (PDF)")+" · ":""}Link checked ${esc(s.checked||"–")}</p></div>`).join("")}</div>`},
+need(){const p=indById("fet_per_1000"),ys=Object.keys((p&&p.meta&&p.meta.series)||{}).sort().reverse();
+return `<h1>Need and provision</h1>${tabs("need")}<p class="lead">Each dot is an ETB area. Further right means more adults left education at lower secondary level or below (need); higher up means more people in FET for the size of the population (provision).</p>
+<div class="filters"><div class="row"><div><label for="ny">FET enrolment year</label><select id="ny">${ys.map(y=>`<option>${esc(y)}</option>`).join("")}</select></div><div><span class="mu" id="nvl" style="display:block;font-weight:600;font-size:.9rem;margin-bottom:4px">View</span><div role="group" aria-labelledby="nvl"><button class="g" data-nv="chart" aria-pressed="true">Chart</button><button class="g" data-nv="table" aria-pressed="false">Table</button></div></div></div></div>
+<div id="nv" aria-live="polite"></div>
+<div class="note"><strong>How to read this.</strong> Need uses Census 2022: the share of people aged 15+ who have finished full-time education whose highest level was lower secondary or below. Provision is FET learners living in the area per 1,000 residents (SOLAS, by county of residence, wherever they study). CDETB and DDLETB are missing because SOLAS publishes Dublin as one county. The two measures come from different years, and enrolments include all ages and programmes, so read this as a prompt for questions, not a verdict on any ETB.</div>`},
+timeline(){const nat=TL.filter(t=>t.etb==="_national"),et=TL.filter(t=>t.kind==="strategy"),due=et.filter(t=>+t.end<=THISYEAR).length;
+return `<h1>Strategy timeline</h1>${tabs("timeline")}<p class="lead">When each ETB’s statement of strategy runs, against the national FET strategy, SOLAS performance agreements and QQI reviews. ETBs must prepare a strategy statement every five years (Education and Training Boards Act 2013, section 27).</p>
+<div class="stats"><div class="stat"><b>${due} of ${et.length}</b><span>ETB strategy statements end in ${THISYEAR} or earlier</span></div><div class="stat"><b>${et.filter(t=>+t.start>=2025).length}</b><span>ETBs already on a strategy written in 2025 or later</span></div><div class="stat"><b>${nat.some(t=>t.kind==="spa_expected")?"Due "+THISYEAR:"–"}</b><span>new SOLAS performance agreements (none in place since 2024)</span></div></div>
+<div class="filters" style="margin-top:16px"><div class="row"><div><label for="tf">Show</label><select id="tf">${opts([["","All ETBs"],["due","Strategy ends this year or earlier"],["later","Strategy runs beyond this year"]],"")}</select></div><div><label for="to">Order</label><select id="to">${opts([["end","By end year"],["az","ETB A–Z"]],"end")}</select></div></div></div>
+<div id="tlv"></div><p class="mu">The black line marks today. Dashed outline: expected, not yet published. Dates checked ${esc((TL[0]||{}).checked||"")}; each label links to the document or the page that confirms it.</p>`},
 research(){const types=uniq(RES.map(r=>r.type)).sort(),pubs=uniq(RES.map(r=>r.publisher)).sort(),years=uniq(RES.map(r=>r.year).filter(Boolean)).sort().reverse();
 return `<h1>Research</h1><p class="lead">Published research, evaluations and statistics on FET by SOLAS, ETBs, ETBI, QQI, AONTAS, the ESRI and others. Every entry links to the original publication.</p>
 <div class="filters"><div class="row"><div class="wide"><label for="rq">Search</label><input id="rq" type="search" placeholder="e.g. Youthreach, disability, outcomes, Cork"></div><div><label for="rt">Type</label><select id="rt">${opts(types,"","All types")}</select></div><div><label for="rp">Publisher</label><select id="rp">${opts(pubs,"","All publishers")}</select></div></div>
@@ -229,6 +260,44 @@ const p=$("#xpp"),n=$("#xpn");if(p)p.onclick=()=>{page--;draw()};if(n)n.onclick=
 $("#xt").querySelectorAll("select").forEach(s=>s.onchange=()=>{page=0;draw()});draw();
 $("#xd").onclick=()=>csvDownload([[...t.dims,...(t.geo?["ETB"]:[]),"Value","Unit"],...rows().map(r=>[...t.dims.map((d,k)=>t.cats[k][r[k]]),...(t.geo?[NAME[r[ei]]||""]:[]),r[vi],t.unit])],`${t.id}-filtered.csv`)}
 
+
+function scatterSVG(pts,{stateX,medY,year}){const W=760,H=470,m={l:56,r:24,t:22,b:52},xs=pts.map(p=>p.x),ysv=pts.map(p=>p.y);
+const x0=Math.floor(Math.min(...xs,stateX)-1),x1=Math.ceil(Math.max(...xs,stateX)+1),y0=Math.max(0,Math.floor((Math.min(...ysv)-6)/10)*10),y1=Math.ceil((Math.max(...ysv)+6)/10)*10;
+const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+const xt=[];for(let v=Math.ceil(x0/2)*2;v<=x1;v+=2)xt.push(v);const yt=[];for(let v=y0;v<=y1;v+=10)yt.push(v);
+// labels: try right, left, below and above each dot; take the first spot that overlaps no label and no other dot
+const dots=pts.map(p=>[X(p.x),Y(p.y)]),placed=[],lab=pts.map(p=>({p,x:X(p.x),y:Y(p.y)})).sort((a,b)=>a.x-b.x);
+const hit=(b)=>placed.some(o=>b.x1<o.x2&&b.x2>o.x1&&b.y1<o.y2&&b.y2>o.y1)||dots.some(([dx,dy])=>dx>b.x1-7&&dx<b.x2+7&&dy>b.y1-7&&dy<b.y2+7)||b.x1<m.l||b.x2>W-m.r;
+lab.forEach(l=>{const w=l.p.e.abbr.replace(/ ETB$/,"").length*7.6+4,cands=[[11,4,"start"],[-11,4,"end"],[0,22,"middle"],[0,-12,"middle"],[11,18,"start"],[-11,18,"end"],[11,-10,"start"],[-11,-10,"end"]];
+let pick=cands[0];for(const c of cands){const x1=c[2]==="start"?l.x+c[0]:c[2]==="end"?l.x+c[0]-w:l.x-w/2,bx={x1,x2:x1+w,y1:l.y+c[1]-11,y2:l.y+c[1]+3};if(!hit(bx)){pick=c;placed.push(bx);break}}
+l.tx=l.x+pick[0];l.ly=l.y+pick[1];l.anchor=pick[2]});
+return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter chart of need against FET provision for ${pts.length} ETB areas, enrolments ${esc(year)}. Use the table view for the values."><g aria-hidden="true">
+${xt.map(v=>`<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}"/><text class="ax" x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${v}%</text>`).join("")}
+${yt.map(v=>`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join("")}
+<text class="ax" x="${(m.l+W-m.r)/2}" y="${H-10}" text-anchor="middle">Adults whose education ended at lower secondary or below (Census 2022)</text>
+<text class="ax" transform="translate(16 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle">FET learners per 1,000 people (${esc(year)})</text>
+<line class="rf" x1="${X(stateX)}" x2="${X(stateX)}" y1="${m.t}" y2="${H-m.b}"/><text class="rl" x="${X(stateX)+5}" y="${m.t+12}">State ${fmt(stateX)}%</text>
+<line class="rf" x1="${m.l}" x2="${W-m.r}" y1="${Y(medY)}" y2="${Y(medY)}"/><text class="rl" x="${m.l+6}" y="${Y(medY)+16}">Median ${fmt(medY)}</text>
+<text class="q" x="${W-m.r-4}" y="${m.t+14}" text-anchor="end">higher need, more provision</text><text class="q" x="${W-m.r-4}" y="${H-m.b-8}" text-anchor="end">higher need, less provision</text>
+${lab.map(l=>`<circle class="pt" cx="${l.x}" cy="${l.y}" r="7"><title>${esc(l.p.e.name)}: ${fmt(l.p.x)}% need, ${fmt(l.p.y)} per 1,000</title></circle><text class="lb" x="${l.tx}" y="${l.ly}" text-anchor="${l.anchor}">${esc(l.p.e.abbr.replace(/ ETB$/,""))}</text>`).join("")}
+</g></svg>`}
+function bindNeed(){let view="chart";const nd=indById("attain_lower_secondary_pct"),pv=indById("fet_per_1000");
+const draw=()=>{const y=$("#ny").value,ser=(pv.meta.series||{})[y]||pv.values,stateX=nd.values._state;
+const pts=ETBS.map(e=>({e,x:nd.values[e.id],y:ser[e.id]})).filter(p=>p.x!=null&&p.y!=null),missingE=ETBS.filter(e=>!pts.some(p=>p.e===e));
+const sy=pts.map(p=>p.y).sort((a,b)=>a-b),medY=sy.length%2?sy[(sy.length-1)/2]:(sy[sy.length/2-1]+sy[sy.length/2])/2;
+$("#nv").innerHTML=(view==="chart"?`<div class="chart sc">${scatterSVG(pts,{stateX,medY,year:y})}</div>`:`<div class="scroll"><table><caption class="sronly">Need and provision by ETB, ${esc(y)}</caption><thead><tr><th scope="col">ETB</th><th scope="col" class="n">Need: lower secondary or below (%)</th><th scope="col" class="n">FET learners per 1,000 (${esc(y)})</th><th scope="col">Compared with State need / median provision</th></tr></thead><tbody>${pts.sort((a,b)=>b.x-a.x).map(p=>`<tr><th scope="row"><a href="#etb-${p.e.id}">${esc(p.e.name)}</a></th><td class="n">${fmt(p.x)}</td><td class="n">${fmt(p.y)}</td><td>${p.x>=stateX?"Above":"Below"} State need · ${p.y>=medY?"above":"below"} median provision</td></tr>`).join("")}</tbody></table></div>`)+(missingE.length?`<p class="mu">Not shown: ${missingE.map(e=>esc(e.name)).join(", ")} (no county-level enrolment figure).</p>`:"")};
+$("#ny").onchange=draw;app.querySelectorAll("[data-nv]").forEach(b=>b.onclick=()=>{view=b.dataset.nv;app.querySelectorAll("[data-nv]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});draw()}
+function bindTimeline(){const Y0=2018,Y1=2031,span=Y1-Y0+1,pc=y=>((y-Y0)/span*100).toFixed(2),nowP=((THISYEAR+new Date().getMonth()/12-Y0)/span*100).toFixed(2);
+const bar=t=>`<span class="tb${t.kind==="spa_expected"?" exp":""}" style="left:${pc(+t.start)}%;width:${(((+t.end)-(+t.start)+1)/span*100).toFixed(2)}%"></span>`;
+const track=list=>`<div class="trk" aria-hidden="true">${list.map(bar).join("")}<span class="now" style="left:${nowP}%"></span></div>`;
+const years=`<div></div><div class="yrs" aria-hidden="true">${Array.from({length:span},(_,i)=>Y0+i).filter(y=>y%2===0).map(y=>`<span style="left:${(((y-Y0)+.5)/span*100).toFixed(2)}%">${y}</span>`).join("")}</div>`;
+const nat=k=>TL.filter(t=>t.etb==="_national"&&k.includes(t.kind));
+const natRow=(label,list)=>`<div class="lab">${esc(label)}<span class="meta">${list.map(t=>`${L(t.url,t.start+"–"+t.end)}${t.kind==="spa_expected"?" (expected)":""}`).join(" · ")}</span></div>${track(list)}`;
+const draw=()=>{const f=$("#tf").value,o=$("#to").value;let rows=TL.filter(t=>t.kind==="strategy").filter(t=>!f||(f==="due"?+t.end<=THISYEAR:+t.end>THISYEAR));
+rows.sort((a,b)=>o==="az"?NAME[a.etb].localeCompare(NAME[b.etb]):(+a.end-+b.end)||NAME[a.etb].localeCompare(NAME[b.etb]));
+$("#tlv").innerHTML=`<div class="chart"><div class="tl">${years}<div class="grp">National</div>${natRow("National FET strategy",nat(["national"]))}${natRow("SOLAS performance agreements with ETBs",nat(["spa","spa_expected"]))}${natRow("QQI review of ETB quality assurance",nat(["qqi"]))}
+<div class="grp">ETB statements of strategy (${rows.length})</div>${rows.map(t=>`<div class="lab"><a href="#etb-${t.etb}">${esc(NAME[t.etb])}</a><span class="meta">${L(t.url,t.title)}${+t.end<=THISYEAR?' <span class="pill w"><span aria-hidden="true">▲</span> Ends '+esc(t.end)+"</span>":""}${t.source_note?" · "+esc(t.source_note):""}</span></div>${track([t])}`).join("")}</div></div>`};
+app.querySelectorAll("#tf,#to").forEach(x=>x.onchange=draw);draw()}
 function bindResearch(){const g=id=>$("#"+id).value;
 const r=()=>{let L0=g("rq").trim()?searchRes(g("rq")):[...RES];const y=g("ry");
 L0=L0.filter(x=>(!g("rt")||x.type===g("rt"))&&(!g("rp")||x.publisher===g("rp"))&&(!g("rl")||x.pillar===g("rl"))&&(!g("re")||(g("re")==="any"?!!x.etb:x.etb===g("re")))&&(!y||(y==="none"?!x.year:y.endsWith("+")?x.year>=y.slice(0,4):y.startsWith("<")?x.year&&x.year<y.slice(1):x.year===y)));
@@ -245,6 +314,8 @@ app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const m=b.dataset.m;o
 
 function bind(v,param){
 if(v==="data")bindData();
+if(v==="need")bindNeed();
+if(v==="timeline")bindTimeline();
 if(v==="explore")bindExplore(param);
 if(v==="research")bindResearch();
 if(v==="voice")bindVoice();

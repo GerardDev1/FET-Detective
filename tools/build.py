@@ -152,6 +152,14 @@ for v in learner_voice:
     for k in ("source_url", "etb_report_url"):
         if v[k] and not v[k].startswith("https://"): err(f"{vid}: {k} must start with https://")
     check_date(vid, "checked", v["checked"])
+timeline = opt("timeline.csv")
+for t in timeline:
+    tid = f"timeline {t['etb']}/{t['title']}"
+    if t["etb"] not in etb_ids | {"_national"}: err(f"{tid}: unknown etb")
+    if t["kind"] not in ("strategy", "national", "spa", "spa_expected", "qqi"): err(f"{tid}: kind must be strategy, national, spa, spa_expected or qqi")
+    if not (re.match(r"^\d{4}$", t["start"]) and re.match(r"^\d{4}$", t["end"]) and t["start"] <= t["end"]): err(f"{tid}: start and end must be years, start first")
+    if t["url"] and not t["url"].startswith("https://"): err(f"{tid}: url must start with https://")
+    check_date(tid, "checked", t["checked"])
 ind_rows = opt("indicators.csv")
 ind_ids = {i["id"] for i in ind_rows}
 for i in ind_rows:
@@ -213,6 +221,7 @@ fd = {
     "candidates": candidates,
     "research": research,
     "learner_voice": learner_voice,
+    "timeline": timeline,
 }
 for f in facts: fd["facts"].setdefault(f["etb"], {})[f["field"]] = {"html": f["html"], "checked": f["checked"], "source": f["source_url"]}
 out = ROOT / "assets" / "js" / "data.js"
