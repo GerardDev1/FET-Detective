@@ -1,0 +1,10 @@
+node_modules/
+package-lock.json
+.DS_Store
+# Source PDFs are not stored in the repo: link to the originals and keep only extracted text in data/fulltext/
+pdfs/
+data/link_report.csv
+_site/
+# Downloaded statistics (large); the tidy CSVs in data/stats/ are committed
+data/stats/raw/
+__pycache__/
