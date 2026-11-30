@@ -1,0 +1,49 @@
+name: Refresh data
+# Weekly, or on demand: fetch official statistics (CSO PxStat, Pobal) and parliamentary questions, record what changed,
+# rebuild the site data and commit it. GitHub's servers can reach these services even when your own network cannot.
+on:
+  schedule: [{ cron: "17 5 * * 1" }]   # Mondays 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      pq_days:
+        description: "Parliamentary questions: days to look back (leave blank for 'since last run')"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency: { group: refresh-data, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Fetch official statistics
+        continue-on-error: true
+        run: python tools/fetch_stats.py
+      - name: Fetch parliamentary questions
+        continue-on-error: true
+        run: python tools/fetch_oireachtas.py ${{ inputs.pq_days && format('--days {0}', inputs.pq_days) || '' }}
+      - name: Draft coverage candidates from extracted text
+        run: python tools/draft_coverage.py
+      - name: Record changes
+        run: python tools/track_changes.py
+      - name: Rebuild site data
+        run: python tools/build.py --stats
+      - name: Summary
+        run: |
+          echo "### Tables" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import csv, os
+          p = "data/stats/catalogue.csv"
+          if os.path.exists(p):
+              for c in csv.DictReader(open(p, encoding="utf-8")):
+                  print(f"- **{c['id']}** {c['status']} · {c['geo_type'] or 'no ETB/county breakdown'} · {c['label'][:70]} {c['message']}")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "fet-detective-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/stats data/changes.csv data/history data/coverage_candidates.csv assets/js/data.js assets/js/fulltext.js
+          git diff --cached --quiet || (git commit -m "Refresh official data $(date -u +%F)" && git push)
